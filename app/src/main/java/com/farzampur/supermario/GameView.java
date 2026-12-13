@@ -24,7 +24,8 @@ public class GameView extends View {
     private int level = 1;
     private boolean movingLeft, movingRight;
     private boolean started = false;
-    private float animationTime = 0f;\n    private int facingDirection = 1;
+    private float animationTime = 0f;
+    private int facingDirection = 1;
 
     private static class Coin {
         float x, y, radius, speed, phase;
@@ -223,7 +224,8 @@ public class GameView extends View {
         p.setTypeface(android.graphics.Typeface.DEFAULT);
         c.restore();
     }
-\n    private void drawHud(Canvas c) {
+
+    private void drawHud(Canvas c) {
         float w=getWidth(), h=getHeight();
         p.setColor(0xCC16345B);
         c.drawRoundRect(w*.045f,h*.025f,w*.955f,h*.105f,22,22,p);
