@@ -24,7 +24,7 @@ public class GameView extends View {
     private int level = 1;
     private boolean movingLeft, movingRight;
     private boolean started = false;
-    private float animationTime = 0f;
+    private float animationTime = 0f;\n    private int facingDirection = 1;
 
     private static class Coin {
         float x, y, radius, speed, phase;
@@ -143,38 +143,87 @@ public class GameView extends View {
         }
     }
 
-    // Original, simple pixel-art plumber hero drawn with canvas shapes (no external assets).
+    // Original Mario-inspired pixel character. Direction and limbs are animated independently.
     private void drawHero(Canvas c) {
         float x=heroX, y=heroY, w=heroW, h=heroH;
-        float bob=started && (movingLeft||movingRight) ? (float)Math.sin(animationTime*15f)*h*0.025f : 0;
-        c.save(); c.translate(x,y+bob);
-        p.setColor(Color.rgb(112,54,30));
-        c.drawRoundRect(-w*.32f,h*.31f,-w*.04f,h*.47f,5,5,p);
-        c.drawRoundRect(w*.04f,h*.31f,w*.32f,h*.47f,5,5,p);
-        p.setColor(Color.rgb(35,91,205));
-        c.drawRect(-w*.29f,-h*.02f,w*.29f,h*.34f,p);
-        c.drawRect(-w*.33f,h*.02f,-w*.20f,h*.23f,p);
-        c.drawRect(w*.20f,h*.02f,w*.33f,h*.23f,p);
-        p.setColor(Color.rgb(255,211,45));
-        c.drawCircle(-w*.17f,h*.10f,w*.035f,p); c.drawCircle(w*.17f,h*.10f,w*.035f,p);
-        p.setColor(Color.rgb(244,181,125));
-        c.drawRoundRect(-w*.25f,-h*.43f,w*.25f,h*.02f,8,8,p);
-        c.drawCircle(0,-h*.29f,w*.27f,p);
-        p.setColor(Color.rgb(255,255,255));
-        c.drawCircle(w*.10f,-h*.31f,w*.045f,p);
-        p.setColor(Color.rgb(35,35,35));
-        c.drawCircle(w*.115f,-h*.31f,w*.022f,p);
-        p.setColor(Color.rgb(105,49,26));
-        c.drawRoundRect(-w*.08f,-h*.20f,w*.24f,-h*.11f,5,5,p);
-        p.setColor(Color.rgb(213,35,43));
-        c.drawRect(-w*.27f,-h*.57f,w*.27f,-h*.43f,p);
-        c.drawRoundRect(-w*.34f,-h*.47f,w*.34f,-h*.40f,5,5,p);
-        p.setColor(Color.rgb(255,255,255));
-        c.drawCircle(w*.10f,-h*.50f,w*.035f,p);
+        boolean running=started && (movingLeft||movingRight);
+        float cycle=running ? (float)Math.sin(animationTime*17f) : 0f;
+        float bounce=running ? Math.abs((float)Math.cos(animationTime*17f))*h*0.035f : 0f;
+        float armSwing=running ? cycle*22f : 0f;
+        float legSwing=running ? cycle*28f : 0f;
+        c.save();
+        c.translate(x,y-bounce);
+        if (facingDirection < 0) c.scale(-1f,1f);
+
+        // Shoes and animated legs.
+        c.save(); c.rotate(legSwing,-w*.13f,h*.20f);
+        p.setColor(Color.rgb(32,83,194));
+        c.drawRoundRect(-w*.27f,h*.12f,-w*.055f,h*.37f,7,7,p);
+        p.setColor(Color.rgb(112,49,25));
+        c.drawRoundRect(-w*.32f,h*.32f,-w*.035f,h*.46f,9,9,p);
+        c.restore();
+        c.save(); c.rotate(-legSwing,w*.13f,h*.20f);
+        p.setColor(Color.rgb(32,83,194));
+        c.drawRoundRect(w*.055f,h*.12f,w*.27f,h*.37f,7,7,p);
+        p.setColor(Color.rgb(112,49,25));
+        c.drawRoundRect(w*.035f,h*.32f,w*.32f,h*.46f,9,9,p);
+        c.restore();
+
+        // Arms, sleeves and gloves swing while running.
+        c.save(); c.rotate(-armSwing,-w*.25f,-h*.03f);
+        p.setColor(Color.rgb(220,39,43));
+        c.drawRoundRect(-w*.39f,-h*.08f,-w*.23f,h*.17f,9,9,p);
+        p.setColor(Color.WHITE); c.drawCircle(-w*.32f,h*.18f,w*.105f,p);
+        c.restore();
+        c.save(); c.rotate(armSwing,w*.25f,-h*.03f);
+        p.setColor(Color.rgb(220,39,43));
+        c.drawRoundRect(w*.23f,-h*.08f,w*.39f,h*.17f,9,9,p);
+        p.setColor(Color.WHITE); c.drawCircle(w*.32f,h*.18f,w*.105f,p);
+        c.restore();
+
+        // Overalls and straps.
+        p.setColor(Color.rgb(24,83,205));
+        c.drawRoundRect(-w*.29f,-h*.12f,w*.29f,h*.34f,10,10,p);
+        c.drawRoundRect(-w*.23f,-h*.29f,-w*.12f,h*.02f,5,5,p);
+        c.drawRoundRect(w*.12f,-h*.29f,w*.23f,h*.02f,5,5,p);
+        p.setColor(Color.rgb(255,214,58));
+        c.drawCircle(-w*.175f,-h*.035f,w*.038f,p);
+        c.drawCircle(w*.175f,-h*.035f,w*.038f,p);
+        p.setColor(Color.rgb(220,39,43));
+        c.drawRoundRect(-w*.31f,-h*.18f,w*.31f,-h*.08f,8,8,p);
+
+        // Face, ears, nose, moustache and expressive eyes.
+        p.setColor(Color.rgb(244,184,132));
+        c.drawCircle(-w*.245f,-h*.34f,w*.105f,p);
+        c.drawCircle(w*.245f,-h*.34f,w*.105f,p);
+        c.drawRoundRect(-w*.255f,-h*.49f,w*.255f,-h*.12f,15,15,p);
+        c.drawOval(w*.12f,-h*.36f,w*.37f,-h*.23f,p);
+        p.setColor(Color.WHITE);
+        c.drawOval(w*.035f,-h*.425f,w*.13f,-h*.29f,p);
+        c.drawOval(w*.19f,-h*.425f,w*.285f,-h*.29f,p);
+        p.setColor(Color.rgb(35,35,45));
+        c.drawCircle(w*.095f,-h*.355f,w*.027f,p);
+        c.drawCircle(w*.245f,-h*.355f,w*.027f,p);
+        p.setColor(Color.rgb(222,143,91));
+        c.drawOval(w*.20f,-h*.30f,w*.39f,-h*.20f,p);
+        p.setColor(Color.rgb(91,43,27));
+        c.drawOval(-w*.02f,-h*.235f,w*.29f,-h*.145f,p);
+        c.drawCircle(w*.05f,-h*.20f,w*.055f,p);
+        c.drawCircle(w*.17f,-h*.20f,w*.055f,p);
+
+        // Red cap and emblem.
+        p.setColor(Color.rgb(194,25,35));
+        c.drawRoundRect(-w*.28f,-h*.60f,w*.28f,-h*.43f,12,12,p);
+        c.drawRoundRect(-w*.36f,-h*.48f,w*.36f,-h*.415f,9,9,p);
+        p.setColor(Color.WHITE);
+        p.setTypeface(android.graphics.Typeface.create("sans-serif-black",1));
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(h*.115f);
+        c.drawText("M",0,-h*.475f,p);
+        p.setTypeface(android.graphics.Typeface.DEFAULT);
         c.restore();
     }
-
-    private void drawHud(Canvas c) {
+\n    private void drawHud(Canvas c) {
         float w=getWidth(), h=getHeight();
         p.setColor(0xCC16345B);
         c.drawRoundRect(w*.045f,h*.025f,w*.955f,h*.105f,22,22,p);
